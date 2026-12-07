@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Beginner-friendly English notes and practical examples for Asynchronous JavaScript and Execution.">
+  <title>Asynchronous JavaScript &amp; Execution — Arivagan</title>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a href="home.html">Home page</a>
+  <header id="top">
+    <h1>Asynchronous JavaScript &amp; Execution</h1>
+    <p><strong>Learning notes and practical examples</strong></p>
+    <p>Prepared by Arivagan</p>
+    <p>This website uses HTML and JavaScript only. It does not use CSS or external libraries.</p>
+  </header>
+
+  <nav aria-label="Lesson navigation">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#sync-async">Synchronous vs Asynchronous</a></li>
+      <li><a href="#blocking">Blocking vs Non-blocking</a></li>
+      <li><a href="#callbacks">Callback Functions</a></li>
+      <li><a href="#callback-hell">Callback Hell</a></li>
+      <li><a href="#promises">Promises and Promise States</a></li>
+      <li><a href="#promise-methods">then(), catch(), and finally()</a></li>
+      <li><a href="#promise-chaining">Promise Chaining</a></li>
+      <li><a href="#async-await">async and await</a></li>
+      <li><a href="#error-handling">Error Handling with async/await</a></li>
+      <li><a href="#call-stack">Call Stack</a></li>
+      <li><a href="#event-loop">Event Loop</a></li>
+      <li><a href="#queues">Task Queue and Microtask Queue</a></li>
+      <li><a href="#playground">Practical Playground</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section id="introduction">
+      <h2>1. Introduction to Asynchronous JavaScript</h2>
+      <h3>What is JavaScript?</h3>
+      <p>JavaScript is a programming language used to make web pages interactive. It can respond to user actions, validate forms, update page content, request data from servers, and perform many other tasks.</p>
+
+      <h3>What does asynchronous mean?</h3>
+      <p><strong>Asynchronous JavaScript</strong> allows a program to start an operation that may take time and continue running other code instead of waiting for that operation to finish.</p>
+      <p>For example, a web page can request information from a server while the user continues interacting with the page. When the information arrives, JavaScript can process it.</p>
+
+      <h3>Why do we need it?</h3>
+      <ul>
+        <li>To request data from a server without freezing the page.</li>
+        <li>To work with timers and delayed actions.</li>
+        <li>To load files or other resources.</li>
+        <li>To keep applications responsive while waiting for operations to complete.</li>
+      </ul>
+    </section>
+
+    <section id="sync-async">
+      <h2>2. Synchronous vs Asynchronous Programming</h2>
+      <h3>Synchronous programming</h3>
+      <p><strong>Synchronous</strong> code runs one statement at a time in order. The next statement waits until the current statement has finished.</p>
+      <pre><code>console.log("First");
+console.log("Second");
+console.log("Third");</code></pre>
+      <p><strong>Expected output:</strong></p>
+      <pre><code>First
+Second
+Third</code></pre>
+      <button type="button" data-run="sync">Run synchronous example</button>
+      <pre><code id="output-sync" aria-live="polite">Output will appear here.</code></pre>
+
+      <h3>Asynchronous programming</h3>
+      <p>Asynchronous code can schedule work to finish later. JavaScript can continue with the following statements while that work is waiting.</p>
+      <pre><code>console.log("First");
+
+setTimeout(() =&gt; {
+  console.log("Second");
+}, 1000);
+
+console.log("Third");</code></pre>
+      <p><strong>Expected output:</strong></p>
+      <pre><code>First
+Third
+Second</code></pre>
+      <p>The timer callback is scheduled for at least 1000 milliseconds later. It does not stop the next statement from running. The callback runs when the JavaScript runtime can process it.</p>
+      <button type="button" data-run="async">Run asynchronous example</button>
+      <pre><code id="output-async" aria-live="polite">Output will appear here.</code></pre>
+    </section>
+
+    <section id="blocking">
+      <h2>3. Blocking vs Non-blocking Operations</h2>
+      <h3>Blocking</h3>
+      <p>A blocking operation prevents the current thread from doing other work until that operation finishes. Long-running synchronous JavaScript on the browser's main thread can make a page unresponsive.</p>
+      <h3>Non-blocking</h3>
+      <p>A non-blocking operation allows JavaScript to continue running other code while an operation is waiting. Timers and network requests are common examples of asynchronous operations.</p>
+      <p><strong>Remember:</strong> Synchronous code usually runs on the current call stack. Browser features and the JavaScript runtime handle operations such as timers and network activity outside that immediate call stack, then schedule callbacks to run later.</p>
+      <pre><code>console.log("Request started");
+
+setTimeout(() =&gt; {
+  console.log("Request finished");
+}, 1500);
+
+console.log("The page can continue working");</code></pre>
+      <button type="button" data-run="nonblocking">Run non-blocking example</button>
+      <pre><code id="output-nonblocking" aria-live="polite">Output will appear here.</code></pre>
+    </section>
+
+    <section id="callbacks">
+      <h2>4. Callback Functions</h2>
+      <p>A <strong>callback function</strong> is a function passed as an argument to another function. The receiving function can call it when it needs to.</p>
+      <p>A callback is not automatically asynchronous. It can be called immediately (synchronously) or later (asynchronously), depending on how the receiving function uses it.</p>
+      <pre><code>function greet(name, callback) {
+  console.log("Hello, " + name);
+  callback();
+}
+
+function showMessage() {
+  console.log("Welcome to JavaScript!");
+}
+
+greet("Arivagan", showMessage);</code></pre>
+      <p><strong>Expected output:</strong></p>
+      <pre><code>Hello, Arivagan
+Welcome to JavaScript!</code></pre>
+      <button type="button" data-run="callback">Run callback example</button>
+      <pre><code id="output-callback" aria-live="polite">Output will appear here.</code></pre>
+
+      <h3>Where are callbacks used?</h3>
+      <ul>
+        <li>Handling button clicks with <code>addEventListener()</code>.</li>
+        <li>Running code after a timer with <code>setTimeout()</code>.</li>
+        <li>Handling results from older asynchronous APIs.</li>
+      </ul>
+    </section>
+
+    <section id="callback-hell">
+      <h2>5. Callback Hell</h2>
+      <p><strong>Callback Hell</strong> is a situation where many callbacks are nested inside one another. Deep nesting can make code difficult to read, debug, and maintain. It is also called the Pyramid of Doom.</p>
+      <pre><code>function firstStep(callback) {
+  setTimeout(() =&gt; {
+    console.log("First step completed");
+    callback();
+  }, 500);
+}
+
+function secondStep(callback) {
+  setTimeout(() =&gt; {
+    console.log("Second step completed");
+    callback();
+  }, 500);
+}
+
+function thirdStep() {
+  console.log("Third step completed");
+}
+
+firstStep(() =&gt; {
+  secondStep(() =&gt; {
+    thirdStep();
+  });
+});</code></pre>
+      <p>Each step starts the next step through a callback. As the number of steps grows, the nesting can become difficult to follow.</p>
+      <button type="button" data-run="callbackHell">Run callback nesting example</button>
+      <pre><code id="output-callbackHell" aria-live="polite">Output will appear here.</code></pre>
+      <p>Promises and async/await provide cleaner ways to organize many asynchronous operations.</p>
+    </section>
+
+    <section id="promises">
+      <h2>6. Promises and Promise States</h2>
+      <h3>What is a Promise?</h3>
+      <p>A <strong>Promise</strong> is a JavaScript object that represents the eventual success or failure of an asynchronous operation and its resulting value.</p>
+      <h3>Creating a Promise</h3>
+      <pre><code>const order = new Promise((resolve, reject) =&gt; {
+  const pizzaAvailable = true;
+
+  if (pizzaAvailable) {
+    resolve("Your pizza is ready!");
+  } else {
+    reject(new Error("Pizza is not available."));
+  }
+});</code></pre>
+      <p><code>resolve(value)</code> fulfills the Promise with a value. <code>reject(reason)</code> rejects it with a reason, commonly an Error object.</p>
+      <button type="button" data-run="promiseSuccess">Run fulfilled Promise</button>
+      <button type="button" data-run="promiseFailure">Run rejected Promise</button>
+      <pre><code id="output-promise" aria-live="polite">Output will appear here.</code></pre>
+
+      <h3>The three Promise states</h3>
+      <ol>
+        <li><strong>Pending:</strong> The operation has not finished yet.</li>
+        <li><strong>Fulfilled:</strong> The operation completed successfully.</li>
+        <li><strong>Rejected:</strong> The operation failed.</li>
+      </ol>
+      <p>A Promise starts as pending. It can later become fulfilled or rejected. Once settled (fulfilled or rejected), its state does not change again.</p>
+    </section>
+
+    <section id="promise-methods">
+      <h2>7. then(), catch(), and finally()</h2>
+      <h3><code>.then()</code></h3>
+      <p><code>.then()</code> attaches a handler that runs when a Promise is fulfilled. It receives the fulfilled value.</p>
+      <h3><code>.catch()</code></h3>
+      <p><code>.catch()</code> attaches a handler for a rejected Promise or an error thrown earlier in the Promise chain.</p>
+      <h3><code>.finally()</code></h3>
+      <p><code>.finally()</code> attaches a handler that runs when the Promise settles, whether it fulfilled or rejected. It is useful for cleanup, such as hiding a loading indicator.</p>
+      <pre><code>Promise.resolve("Login successful")
+  .then((message) =&gt; {
+    console.log(message);
+  })
+  .catch((error) =&gt; {
+    console.log("Error:", error.message);
+  })
+  .finally(() =&gt; {
+    console.log("Login process finished");
+  });</code></pre>
+      <p><strong>Expected output:</strong></p>
+      <pre><code>Login successful
+Login process finished</code></pre>
+      <button type="button" data-run="promiseMethods">Run Promise methods example</button>
+      <pre><code id="output-promiseMethods" aria-live="polite">Output will appear here.</code></pre>
+    </section>
+
+    <section id="promise-chaining">
+      <h2>8. Promise Chaining</h2>
+      <p><strong>Promise chaining</strong> means connecting multiple <code>.then()</code> handlers so that one asynchronous step can provide a value for the next step.</p>
+      <p>Return a value from one <code>.then()</code> handler to pass it to the next handler. If you return another Promise, the next handler waits for that Promise to settle.</p>
+      <pre><code>Promise.resolve(10)
+  .then((number) =&gt; {
+    console.log("Starting value:", number);
+    return number * 2;
+  })
+  .then((result) =&gt; {
+    console.log("After multiplication:", result);
+    return result + 5;
+  })
+  .then((finalResult) =&gt; {
+    console.log("Final result:", finalResult);
+  })
+  .catch((error) =&gt; {
+    console.log("Error:", error.message);
+  });</code></pre>
+      <p><strong>Expected output:</strong></p>
+      <pre><code>Starting value: 10
+After multiplication: 20
+Final result: 25</code></pre>
+      <button type="button" data-run="promiseChain">Run Promise chaining example</button>
+      <pre><code id="output-promiseChain" aria-live="polite">Output will appear here.</code></pre>
+    </section>
+
+    <section id="async-await">
+      <h2>9. async and await</h2>
+      <h3><code>async</code></h3>
+      <p>The <code>async</code> keyword declares an asynchronous function. An async function always returns a Promise. If it returns a normal value, that value becomes the fulfillment value of the returned Promise.</p>
+      <h3><code>await</code></h3>
+      <p>The <code>await</code> keyword waits for a Promise to settle and gives the fulfilled value back to the async function. It pauses that async function, not the entire JavaScript program.</p>
+      <pre><code>function getData() {
+  return new Promise((resolve) =&gt; {
+    setTimeout(() =&gt; {
+      resolve("Data loaded!");
+    }, 1000);
+  });
+}
+
+async function displayData() {
+  console.log("Loading...");
+  const result = await getData();
+  console.log(result);
+}
+
+displayData();
+console.log("Other code can run here.");</code></pre>
+      <p><strong>Expected output begins with:</strong></p>
+      <pre><code>Loading...
+Other code can run here.
+Data loaded!</code></pre>
+      <button type="button" data-run="asyncAwait">Run async/await example</button>
+      <pre><code id="output-asyncAwait" aria-live="polite">Output will appear here.</code></pre>
+    </section>
+
+    <section id="error-handling">
+      <h2>10. Error Handling with async/await</h2>
+      <p>Use <code>try...catch</code> to handle errors while working with async/await. Put code that may fail inside the <code>try</code> block. If an awaited Promise rejects, execution moves to the <code>catch</code> block.</p>
+      <p>Use <code>finally</code> when some cleanup must happen whether the operation succeeds or fails.</p>
+      <pre><code>function checkLogin() {
+  return new Promise((resolve, reject) =&gt; {
+    const loginSuccessful = false;
+
+    if (loginSuccessful) {
+      resolve("Login successful!");
+    } else {
+      reject(new Error("Invalid username or password."));
+    }
+  });
+}
+
+async function login() {
+  try {
+    const message = await checkLogin();
+    console.log(message);
+  } catch (error) {
+    console.log("Login error:", error.message);
+  } finally {
+    console.log("Login attempt finished.");
+  }
+}
+
+login();</code></pre>
+      <p><strong>Expected output:</strong></p>
+      <pre><code>Login error: Invalid username or password.
+Login attempt finished.</code></pre>
+      <button type="button" data-run="errorHandling">Run error handling example</button>
+      <pre><code id="output-errorHandling" aria-live="polite">Output will appear here.</code></pre>
+
+      <h3>Real API example with fetch()</h3>
+      <p><code>fetch()</code> requests a resource from a server and returns a Promise. Check <code>response.ok</code> because an HTTP error status such as 404 does not automatically reject the fetch Promise.</p>
+      <pre><code>async function loadUsers() {
+  try {
+    const response = await fetch("https://jsonplaceholder.typicode.com/users");
+
+    if (!response.ok) {
+      throw new Error("HTTP error: " + response.status);
+    }
+
+    const users = await response.json();
+    console.log(users);
+  } catch (error) {
+    console.log("Could not load users:", error.message);
+  }
+}
+
+loadUsers();</code></pre>
+      <p>This example needs an internet connection. The local examples on this page do not need internet access.</p>
+      <button type="button" data-run="fetchUsers">Run fetch API example</button>
+      <pre><code id="output-fetchUsers" aria-live="polite">Output will appear here.</code></pre>
+    </section>
+
+    <section id="call-stack">
+      <h2>11. Call Stack</h2>
+      <p>The <strong>call stack</strong> is a structure JavaScript uses to keep track of the functions that are currently being executed. It follows the Last In, First Out (LIFO) rule: the last function added is the first one to finish and leave the stack.</p>
+      <pre><code>function third() {
+  console.log("Inside third");
+}
+
+function second() {
+  third();
+  console.log("Inside second");
+}
+
+function first() {
+  second();
+  console.log("Inside first");
+}
+
+first();</code></pre>
+      <p><strong>Expected output:</strong></p>
+      <pre><code>Inside third
+Inside second
+Inside first</code></pre>
+      <p><code>first()</code> calls <code>second()</code>, and <code>second()</code> calls <code>third()</code>. The last function called finishes first.</p>
+      <button type="button" data-run="callStack">Run call stack example</button>
+      <pre><code id="output-callStack" aria-live="polite">Output will appear here.</code></pre>
+    </section>
+
+    <section id="event-loop">
+      <h2>12. Event Loop</h2>
+      <p>The <strong>event loop</strong> coordinates when queued callbacks can run. After the current synchronous work finishes and the call stack is empty, the runtime processes pending microtasks before moving on to another task.</p>
+      <p>The event loop helps JavaScript coordinate asynchronous callbacks without stopping the main thread while timers or network operations are waiting.</p>
+      <p><strong>Important:</strong> The event loop does not make a long-running synchronous function run in the background. A long task on the main thread can still block the page.</p>
+    </section>
+
+    <section id="queues">
+      <h2>13. Task Queue and Microtask Queue</h2>
+      <h3>Task queue</h3>
+      <p>The task queue (often called the macrotask queue) holds callbacks for tasks such as timer callbacks and many browser events. A <code>setTimeout()</code> callback is scheduled as a task.</p>
+      <h3>Microtask queue</h3>
+      <p>The microtask queue holds microtasks, including Promise handlers such as <code>.then()</code>, <code>.catch()</code>, and <code>.finally()</code>, as well as callbacks submitted with <code>queueMicrotask()</code>.</p>
+      <p>After the current task finishes, the runtime drains the microtask queue before starting the next task. This is why Promise handlers usually run before a timer callback that is ready to run.</p>
+      <h3>Practical: Understand the execution order</h3>
+      <pre><code>console.log("A");
+
+setTimeout(() =&gt; {
+  console.log("B - Task");
+}, 0);
+
+Promise.resolve().then(() =&gt; {
+  console.log("C - Microtask");
+});
+
+console.log("D");</code></pre>
+      <p><strong>Expected output:</strong></p>
+      <pre><code>A
+D
+C - Microtask
+B - Task</code></pre>
+      <p>The synchronous statements run first. The Promise handler runs as a microtask. The timer callback runs as a task afterward.</p>
+      <button type="button" data-run="eventLoop">Run event loop example</button>
+      <pre><code id="output-eventLoop" aria-live="polite">Output will appear here.</code></pre>
+    </section>
+
+    <section id="playground">
+      <h2>14. Practical Playground</h2>
+      <p>Write or edit JavaScript code in the editor and select <strong>Run code</strong> to see the console output below. The editor supports browser JavaScript such as <code>console.log()</code>, Promises, <code>setTimeout()</code>, and async functions.</p>
+      <p><strong>Safety note:</strong> Run only code you understand and trust. This playground executes your code in the current browser page.</p>
+      <label for="codeEditor">JavaScript code</label>
+      <br>
+      <textarea id="codeEditor" rows="18" cols="80" spellcheck="false">console.log("Hello, Arivagan!");
+
+setTimeout(() =&gt; {
+  console.log("This message appears later.");
+}, 1000);
+
+console.log("JavaScript continues running.");</textarea>
+      <p>
+        <button type="button" id="runCustomCode">Run code</button>
+        <button type="button" id="clearCustomOutput">Clear output</button>
+        <button type="button" id="resetCustomCode">Reset example</button>
+      </p>
+      <h3>Console output</h3>
+      <pre><code id="customOutput" aria-live="polite">Your output will appear here.</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <hr>
+    <p><strong>Asynchronous JavaScript &amp; Execution</strong></p>
+    <p>Learning notes and practical examples by Arivagan.</p>
+    <p><a href="#top">Back to top</a></p>
+  </footer>
+</body>
+</html>
